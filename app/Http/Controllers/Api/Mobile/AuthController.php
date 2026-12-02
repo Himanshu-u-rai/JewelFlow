@@ -44,7 +44,9 @@ class AuthController extends Controller
             ], 429);
         }
 
-        $user = User::where('mobile_number', $request->mobile_number)->first();
+        // Same realm as the web login: users are unique per (mobile_number, realm), and a number may also
+        // hold an account of the retired gold-loan realm, which an unscoped lookup could pick instead.
+        $user = User::where('mobile_number', $request->mobile_number)->where('realm', \App\Support\Realm::ERP)->first();
 
         if (! $user || ! Hash::check($request->password, $user->password)) {
             RateLimiter::hit($throttleKey, 60);
