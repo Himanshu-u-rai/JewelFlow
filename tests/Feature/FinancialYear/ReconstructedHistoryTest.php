@@ -214,7 +214,9 @@ class ReconstructedHistoryTest extends TestCase
                 'shop_id' => $this->shop->id, 'item_id' => $item->id, 'movement_type' => 'status_change',
                 'from_status' => 'in_stock', 'to_status' => 'in_stock', 'gross_weight' => 5, 'net_metal_weight' => 5,
                 'purity' => 22, 'metal_type' => 'gold', 'occurred_at' => '2026-02-01 10:00:00',
-                'created_at' => '2026-12-01 10:00:00', 'is_backfilled' => $backfilled ? DB::raw('true') : DB::raw('false'),
+                // Recorded after the snapshot. taken_at comes from the database's real clock
+                // (clock_timestamp()), so this does too; a fixed date broke once the calendar passed it.
+                'created_at' => DB::raw("clock_timestamp() + interval '1 hour'"), 'is_backfilled' => $backfilled ? DB::raw('true') : DB::raw('false'),
             ]);
         }
         $this->at('2026-12-02 10:00:00');
